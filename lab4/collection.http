@@ -1,0 +1,245 @@
+
+@booksUrl = http://localhost:3001/api
+@ordersUrl = http://localhost:3002/api
+@usersUrl = http://localhost:3003/api
+
+@email = test@test.com
+@password = secret123
+
+@token = {{login.response.body.token}}
+@bookId = {{addBook.response.body.id}}
+@orderId = {{addOrder.response.body.id}}
+@userId = {{login.response.body.userId}}
+
+
+######################################################################
+# 1. USERS SERVICE (3003)
+######################################################################
+
+### 1.1 Register – success (expect 201 + { id })
+# @name register
+POST {{usersUrl}}/register
+Content-Type: application/json
+
+{ "email": "{{email}}", "password": "{{password}}" }
+
+### 1.2 Register – duplicate email (expect 409)
+POST {{usersUrl}}/register
+Content-Type: application/json
+
+{ "email": "{{email}}", "password": "{{password}}" }
+
+### 1.3 Register – missing password (expect 400)
+POST {{usersUrl}}/register
+Content-Type: application/json
+
+{ "email": "nopass@test.com" }
+
+### 1.4 Register – empty body (expect 400)
+POST {{usersUrl}}/register
+Content-Type: application/json
+
+{}
+
+### 1.5 Login – wrong password (expect 401)
+POST {{usersUrl}}/login
+Content-Type: application/json
+
+{ "email": "{{email}}", "password": "wrong" }
+
+### 1.6 Login – unknown email (expect 401)
+POST {{usersUrl}}/login
+Content-Type: application/json
+
+{ "email": "nobody@test.com", "password": "{{password}}" }
+
+### 1.7 Login – missing fields (expect 400)
+POST {{usersUrl}}/login
+Content-Type: application/json
+
+{}
+
+### 1.8 Login – success (expect 200 + { token, userId })  <-- REQUIRED for everything below
+# @name login
+POST {{usersUrl}}/login
+Content-Type: application/json
+
+{ "email": "{{email}}", "password": "{{password}}" }
+
+
+######################################################################
+# 2. BOOKS SERVICE (3001)
+######################################################################
+
+### 2.1 Add book – no token (expect 401)
+POST {{booksUrl}}/books
+Content-Type: application/json
+
+{ "title": "Dune", "author": "Frank Herbert", "year": 1965 }
+
+### 2.2 Add book – invalid token (expect 401)
+POST {{booksUrl}}/books
+Authorization: Bearer not.a.real.token
+Content-Type: application/json
+
+{ "title": "Dune", "author": "Frank Herbert", "year": 1965 }
+
+### 2.3 Add book – missing title (expect 400)
+POST {{booksUrl}}/books
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "author": "Frank Herbert", "year": 1965 }
+
+### 2.4 Add book – success (expect 201 + { id })
+# @name addBook
+POST {{booksUrl}}/books
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "title": "Dune", "author": "Frank Herbert", "year": 1965 }
+
+### 2.5 List all books (expect 200 + array)
+GET {{booksUrl}}/books
+
+### 2.6 Get book by id (expect 200 + book)
+GET {{booksUrl}}/books/{{bookId}}
+
+### 2.7 Get book – nonexistent id (expect 404)
+GET {{booksUrl}}/books/999999
+
+
+######################################################################
+# 3. ORDERS SERVICE (3002)
+######################################################################
+
+### 3.1 Create order – no token (expect 401)
+POST {{ordersUrl}}/orders
+Content-Type: application/json
+
+{ "userId": {{userId}}, "bookId": {{bookId}}, "quantity": 2 }
+
+### 3.2 Create order – book does not exist (expect 400)
+POST {{ordersUrl}}/orders
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "userId": {{userId}}, "bookId": 999999, "quantity": 2 }
+
+### 3.3 Create order – quantity 0 (expect 400)
+POST {{ordersUrl}}/orders
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "userId": {{userId}}, "bookId": {{bookId}}, "quantity": 0 }
+
+### 3.4 Create order – missing bookId (expect 400)
+POST {{ordersUrl}}/orders
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "userId": {{userId}}, "quantity": 2 }
+
+### 3.4a Create order – missing userId (expect 400)
+POST {{ordersUrl}}/orders
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "bookId": {{bookId}}, "quantity": 2 }
+
+### 3.4b Create order – userId of someone else (expect 403)
+POST {{ordersUrl}}/orders
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "userId": 999999, "bookId": {{bookId}}, "quantity": 2 }
+
+### 3.5 Create order – success (expect 201 + { id })
+# @name addOrder
+POST {{ordersUrl}}/orders
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "userId": {{userId}}, "bookId": {{bookId}}, "quantity": 2 }
+
+### 3.6 Update order – no token (expect 401)
+PATCH {{ordersUrl}}/orders/{{orderId}}
+Content-Type: application/json
+
+{ "quantity": 5 }
+
+### 3.7 Update order – nonexistent order (expect 404)
+PATCH {{ordersUrl}}/orders/999999
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "quantity": 5 }
+
+### 3.8 Update order – negative quantity (expect 400)
+PATCH {{ordersUrl}}/orders/{{orderId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "quantity": -1 }
+
+### 3.9 Update order – book does not exist (expect 400)
+PATCH {{ordersUrl}}/orders/{{orderId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "bookId": 999999 }
+
+### 3.10 Update order – nothing to update (expect 400)
+PATCH {{ordersUrl}}/orders/{{orderId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{}
+
+### 3.11 Update order – success (expect 200 + updated order, quantity 5)
+# @name patchOrder
+PATCH {{ordersUrl}}/orders/{{orderId}}
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "quantity": 5 }
+
+### 3.12 List user's orders (expect 200 + array containing the order)
+GET {{ordersUrl}}/orders/{{userId}}
+
+### 3.13 Delete order – no token (expect 401)
+DELETE {{ordersUrl}}/orders/{{orderId}}
+
+### 3.14 Delete order – success (expect 204)
+DELETE {{ordersUrl}}/orders/{{orderId}}
+Authorization: Bearer {{token}}
+
+### 3.15 Delete order – already deleted (expect 404)
+DELETE {{ordersUrl}}/orders/{{orderId}}
+Authorization: Bearer {{token}}
+
+### 3.16 Books service down -> stop the books service first (expect 503)
+POST {{ordersUrl}}/orders
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "userId": {{userId}}, "bookId": 1, "quantity": 1 }
+
+
+######################################################################
+# 4. BOOKS CLEANUP – DELETE
+######################################################################
+
+### 4.1 Delete book – no token (expect 401)
+DELETE {{booksUrl}}/books/{{bookId}}
+
+### 4.2 Delete book – success (expect 204)
+DELETE {{booksUrl}}/books/{{bookId}}
+Authorization: Bearer {{token}}
+
+### 4.3 Get deleted book (expect 404)
+GET {{booksUrl}}/books/{{bookId}}
+
+### 4.4 Delete book – already deleted (expect 404)
+DELETE {{booksUrl}}/books/{{bookId}}
+Authorization: Bearer {{token}}
