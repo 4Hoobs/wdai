@@ -61,6 +61,9 @@ app.patch('/api/orders/:orderId', auth, async (req, res) => {
     if (!order) {
         return res.status(404).json({ error: 'Order not found' });
     }
+    if (order.userId !== req.user.userId) {
+        return res.status(403).json({ error: 'Cannot update orders for another user' });
+    }
     const { quantity, bookId } = req.body;
     const changes = {};
     if (quantity !== undefined) {
@@ -89,6 +92,9 @@ app.delete('/api/orders/:orderId', auth, async (req, res) => {
     const order = await Order.findByPk(req.params.orderId);
     if (!order) {
         return res.status(404).json({ error: 'Order not found' });
+    }
+    if (order.userId !== req.user.userId) {
+        return res.status(403).json({ error: 'Cannot delete orders for another user' });
     }
     await order.destroy();
     res.status(204).send(); //this also sends

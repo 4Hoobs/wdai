@@ -50,7 +50,7 @@ app.post('/api/books',auth, async (req, res) => {
 });
 
 
-app.delete('/api/books/:bookid', async (req, res) => {
+app.delete('/api/books/:bookid', auth, async (req, res) => {
     const book = await Book.findByPk(req.params.bookid);
     if (!book) {
         return res.status(404).json({ error: 'Book not found' });
