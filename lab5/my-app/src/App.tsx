@@ -5,6 +5,9 @@ import { Koszyk, NowyKoszyk } from './components/koszyk';
 import { Licznik, NowyLicznik } from './components/liczniki';
 import { Formularz,Haslo, Logowanie } from './components/formularze';
 import { Aktualizacja, Ternary } from './components/inne';
+import { Studenci, StudentManager } from './components/studenci';
+import { LicznikEffect, Odliczanie, Tytul } from './components/efekty';
+import { Komentarz, Komentarze } from './components/produkty';
 
 function App() {
   return (
@@ -18,6 +21,25 @@ function App() {
       <Logowanie/>
       <Ternary/>
       <Aktualizacja/>
+      <Studenci/>
+      <StudentManager />
+      <LicznikEffect/>
+      <Tytul/>
+      <Odliczanie/>
+      <div style={{ padding: '20px' }}>
+      <Komentarz
+        id={1}
+        postId={42}
+        body="Świetny materiał, wszystko w końcu zrozumiałem!"
+        likes={12}
+        user={{
+          id: 101,
+          username: 'jankowalski',
+          fullName: 'Jan Kowalski',
+        }}
+      />
+      <Komentarze/>
+    </div>
     </div>
   );
 }

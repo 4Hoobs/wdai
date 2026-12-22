@@ -1,5 +1,8 @@
 .App {
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
 }
 /*
 Source - https://stackoverflow.com/a/6507081
@@ -9,6 +12,16 @@ Retrieved 2026-12-22, License - CC BY-SA 3.0
 
 .App > * {
     margin: 30px 0;
+}
+
+.App > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.App table {
+  margin: 0 auto;
 }
 
 
