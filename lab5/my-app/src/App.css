@@ -1,6 +1,16 @@
 .App {
   text-align: center;
 }
+/*
+Source - https://stackoverflow.com/a/6507081
+Posted by DanielB, modified by community. See post 'Timeline' for change history
+Retrieved 2026-12-22, License - CC BY-SA 3.0
+*/
+
+.App > * {
+    margin: 30px 0;
+}
+
 
 .App-logo {
   height: 40vmin;
