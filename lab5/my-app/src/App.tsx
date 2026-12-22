@@ -2,7 +2,7 @@ import React from 'react';
 import logo from './logo.svg';
 import './App.css';
 import { Koszyk, NowyKoszyk } from './components/koszyk';
-import { Licznik, NowyLicznik } from './components/liczniki';
+import { Licznik, LicznikSave, NowyLicznik } from './components/liczniki';
 import { Formularz,Haslo, Logowanie } from './components/formularze';
 import { Aktualizacja, Ternary } from './components/inne';
 import { Studenci, StudentManager } from './components/studenci';
@@ -39,6 +39,7 @@ function App() {
         }}
       />
       <Komentarze/>
+      <LicznikSave/>
     </div>
     </div>
   );
